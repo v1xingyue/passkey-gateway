@@ -23,7 +23,15 @@ jobs:
           path: dist/android/passkey-gateway.apk
 
   windows:
-    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: windows-latest
+          - arch: arm64
+            runner: windows-11-arm
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -32,10 +40,25 @@ jobs:
       - run: flutter config --enable-windows-desktop
       - run: flutter pub get
       - run: flutter build windows --release
+      - name: Ensure ARM64 build on Windows ARM64
+        if: matrix.arch == 'arm64'
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "build/windows/arm64/runner/Release/passkey_gateway.exe")) {
+            $cfg = "windows/flutter/ephemeral/generated_config.cmake"
+            (Get-Content $cfg) -replace 'windows-x64', 'windows-arm64' | Set-Content $cfg
+            cmake -S windows -B build/windows/arm64 -A ARM64
+            cmake --build build/windows/arm64 --config Release --target INSTALL
+          }
+      - name: Package Windows release
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist/windows | Out-Null
+          Compress-Archive -Path "build/windows/${{ matrix.arch }}/runner/Release/*" -DestinationPath "dist/windows/passkey-gateway-windows-${{ matrix.arch }}.zip" -Force
       - uses: actions/upload-artifact@v4
         with:
-          name: windows-release
-          path: build/windows/x64/runner/Release/
+          name: windows-${{ matrix.arch }}
+          path: dist/windows/passkey-gateway-windows-${{ matrix.arch }}.zip
 
   macos:
     runs-on: macos-latest
@@ -47,10 +70,19 @@ jobs:
       - run: flutter config --enable-macos-desktop
       - run: flutter pub get
       - run: flutter build macos --release
+      - name: Verify Universal Binary (x86_64 + arm64) and package .app
+        run: |
+          APP_PATH="build/macos/Build/Products/Release/passkey_gateway.app"
+          ARCHS=$(lipo -archs "$APP_PATH/Contents/MacOS/passkey_gateway")
+          echo "macOS binary architectures: $ARCHS"
+          echo "$ARCHS" | grep -q "x86_64"
+          echo "$ARCHS" | grep -q "arm64"
+          mkdir -p dist/macos
+          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" dist/macos/passkey-gateway-macos-universal.app.zip
       - uses: actions/upload-artifact@v4
         with:
           name: macos-app
-          path: build/macos/Build/Products/Release/
+          path: dist/macos/passkey-gateway-macos-universal.app.zip
 
   ios:
     runs-on: macos-latest
@@ -61,10 +93,15 @@ jobs:
           channel: "stable"
       - run: flutter pub get
       - run: flutter build ios --release --no-codesign
+      - name: Package .ipa
+        run: |
+          mkdir -p dist/ios/Payload
+          cp -R build/ios/iphoneos/Runner.app dist/ios/Payload/
+          (cd dist/ios && zip -r -y passkey-gateway-ios.ipa Payload)
       - uses: actions/upload-artifact@v4
         with:
-          name: ios-app
-          path: build/ios/iphoneos/Runner.app
+          name: ios-ipa
+          path: dist/ios/passkey-gateway-ios.ipa
 
   release:
     needs: [android-docker, windows, macos, ios]
@@ -79,13 +116,14 @@ jobs:
         with:
           path: artifacts
 
-      - name: Package release assets
+      - name: Collect production release assets
         run: |
           mkdir -p release-assets
           cp artifacts/android-apk/passkey-gateway.apk release-assets/passkey-gateway-android.apk
-          (cd artifacts/windows-release && zip -r ../../release-assets/passkey-gateway-windows-x64.zip .)
-          (cd artifacts/macos-app && zip -r ../../release-assets/passkey-gateway-macos.zip .)
-          (cd artifacts/ios-app && zip -r ../../release-assets/passkey-gateway-ios-unsigned.zip .)
+          cp artifacts/ios-ipa/passkey-gateway-ios.ipa release-assets/passkey-gateway-ios.ipa
+          cp artifacts/macos-app/passkey-gateway-macos-universal.app.zip release-assets/passkey-gateway-macos-universal.app.zip
+          cp artifacts/windows-x64/passkey-gateway-windows-x64.zip release-assets/passkey-gateway-windows-x64.zip
+          cp artifacts/windows-arm64/passkey-gateway-windows-arm64.zip release-assets/passkey-gateway-windows-arm64.zip
 
       - name: Create GitHub Release
         env:
