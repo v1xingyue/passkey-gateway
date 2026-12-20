@@ -3,8 +3,12 @@ name: Build Multi-Platform Targets
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   android-docker:
@@ -61,3 +65,32 @@ jobs:
         with:
           name: ios-app
           path: build/ios/iphoneos/Runner.app
+
+  release:
+    needs: [android-docker, windows, macos, ios]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Package release assets
+        run: |
+          mkdir -p release-assets
+          cp artifacts/android-apk/passkey-gateway.apk release-assets/passkey-gateway-android.apk
+          (cd artifacts/windows-release && zip -r ../../release-assets/passkey-gateway-windows-x64.zip .)
+          (cd artifacts/macos-app && zip -r ../../release-assets/passkey-gateway-macos.zip .)
+          (cd artifacts/ios-app && zip -r ../../release-assets/passkey-gateway-ios-unsigned.zip .)
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" release-assets/* \
+            --title "Passkey Gateway $GITHUB_REF_NAME" \
+            --generate-notes
