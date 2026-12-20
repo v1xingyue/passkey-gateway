@@ -37,19 +37,21 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: "stable"
+          architecture: "x64"
       - run: flutter config --enable-windows-desktop
       - run: flutter pub get
-      - run: flutter build windows --release
-      - name: Ensure ARM64 build on Windows ARM64
+      - name: Build Windows x64
+        if: matrix.arch == 'x64'
+        run: flutter build windows --release
+      - name: Build Windows ARM64
         if: matrix.arch == 'arm64'
         shell: pwsh
         run: |
-          if (-not (Test-Path "build/windows/arm64/runner/Release/passkey_gateway.exe")) {
-            $cfg = "windows/flutter/ephemeral/generated_config.cmake"
-            (Get-Content $cfg) -replace 'windows-x64', 'windows-arm64' | Set-Content $cfg
-            cmake -S windows -B build/windows/arm64 -A ARM64
-            cmake --build build/windows/arm64 --config Release --target INSTALL
-          }
+          flutter build windows --config-only --release
+          $cfg = "windows/flutter/ephemeral/generated_config.cmake"
+          (Get-Content $cfg) -replace 'windows-x64', 'windows-arm64' | Set-Content $cfg
+          cmake -S windows -B build/windows/arm64 -A ARM64
+          cmake --build build/windows/arm64 --config Release --target INSTALL
       - name: Package Windows release
         shell: pwsh
         run: |
