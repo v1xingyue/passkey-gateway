@@ -1,0 +1,24 @@
+name: passkey_gateway
+description: Cross-platform Flutter WebView gateway with PublicKeyCredential detection and JS polyfill bridge.
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_inappwebview: ^6.1.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/js/passkey_polyfill.js
+    - assets/html/test_passkey.html

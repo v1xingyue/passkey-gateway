@@ -1,0 +1,14 @@
+# syntax=docker/dockerfile:1
+# Builds Android APK / AAB and runs flutter analyze/test completely inside Docker.
+FROM ghcr.io/cirruslabs/flutter:stable
+
+WORKDIR /workspace
+
+# Pre-warm pub cache when pubspec.yaml changes
+COPY pubspec.* ./
+RUN flutter pub get
+
+COPY . .
+
+# Default command runs static analysis, tests, and builds release APK
+CMD ["sh", "-c", "flutter pub get && flutter analyze && flutter test && flutter build apk --release"]

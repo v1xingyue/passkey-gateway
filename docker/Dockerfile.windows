@@ -1,0 +1,22 @@
+# escape=`
+# Windows Docker container for building Flutter Windows desktop apps.
+# Note: Must be built on a Windows Docker host (Windows containers enabled).
+FROM mcr.microsoft.com/windows/servercore:ltsc2022
+
+SHELL ["powershell", "-Command", "$ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue';"]
+
+# Install Chocolatey, Git, Visual Studio 2022 Build Tools (C++ desktop workload), and Flutter
+RUN Set-ExecutionPolicy Bypass -Scope Process -Force; `
+    [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; `
+    iex ((New-Object System.Net.WebClient).DownloadString('https://community.chocolatey.org/install.ps1')); `
+    choco install -y git visualstudio2022buildtools visualstudio2022-workload-nativedesktop; `
+    choco install -y flutter --version=3.27.4; `
+    refreshenv
+
+WORKDIR C:\workspace
+COPY . .
+
+RUN flutter config --enable-windows-desktop; `
+    flutter pub get
+
+CMD ["powershell", "-Command", "flutter build windows --release"]

@@ -1,0 +1,30 @@
+services:
+  android-build:
+    platform: linux/amd64
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.android
+    volumes:
+      - .:/workspace
+      - flutter-pub-cache:/root/.pub-cache
+      - gradle-cache:/root/.gradle
+    command: >
+      sh -c "flutter pub get &&
+             flutter analyze &&
+             flutter test &&
+             flutter build apk --release &&
+             mkdir -p dist/android &&
+             cp build/app/outputs/flutter-apk/app-release.apk dist/android/passkey-gateway.apk"
+
+  test:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.android
+    volumes:
+      - .:/workspace
+      - flutter-pub-cache:/root/.pub-cache
+    command: sh -c "flutter pub get && flutter analyze && flutter test"
+
+volumes:
+  flutter-pub-cache:
+  gradle-cache:
