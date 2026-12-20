@@ -23,53 +23,24 @@ jobs:
           path: dist/android/passkey-gateway.apk
 
   windows:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - arch: x64
-            runner: windows-latest
-          - arch: arm64
-            runner: windows-11-arm
-    runs-on: ${{ matrix.runner }}
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
           channel: "stable"
-          architecture: "x64"
       - run: flutter config --enable-windows-desktop
       - run: flutter pub get
-      - name: Build Windows x64
-        if: matrix.arch == 'x64'
-        run: flutter build windows --release
-      - name: Build Windows ARM64
-        if: matrix.arch == 'arm64'
-        shell: pwsh
-        run: |
-          flutter build windows --config-only --release
-          $flutterRoot = Split-Path -Parent (Split-Path -Parent (Get-Command flutter).Source)
-          $engineVer = (Get-Content "$flutterRoot\bin\internal\engine.version" -Raw).Trim()
-          $engineCache = "$flutterRoot\bin\cache\artifacts\engine"
-          $baseUrl = "https://storage.googleapis.com/flutter_infra_release/flutter/$engineVer"
-
-          New-Item -ItemType Directory -Force -Path "$engineCache\windows-arm64-release", "$engineCache\windows-arm64" | Out-Null
-          Invoke-WebRequest -Uri "$baseUrl/windows-arm64-release/windows-arm64-flutter.zip" -OutFile "$env:TEMP\windows-arm64-flutter.zip"
-          Expand-Archive -Path "$env:TEMP\windows-arm64-flutter.zip" -DestinationPath "$engineCache\windows-arm64-release" -Force
-          Invoke-WebRequest -Uri "$baseUrl/windows-arm64/flutter-cpp-client-wrapper.zip" -OutFile "$env:TEMP\flutter-cpp-client-wrapper.zip"
-          Expand-Archive -Path "$env:TEMP\flutter-cpp-client-wrapper.zip" -DestinationPath "$engineCache\windows-arm64" -Force
-
-          cmake -S windows -B build/windows/arm64 -A ARM64 -DFLUTTER_TARGET_PLATFORM=windows-arm64
-          cmake --build build/windows/arm64 --config Release --target INSTALL
+      - run: flutter build windows --release
       - name: Package Windows release
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist/windows | Out-Null
-          Compress-Archive -Path "build/windows/${{ matrix.arch }}/runner/Release/*" -DestinationPath "dist/windows/passkey-gateway-windows-${{ matrix.arch }}.zip" -Force
+          Compress-Archive -Path "build/windows/x64/runner/Release/*" -DestinationPath "dist/windows/passkey-gateway-windows-x64.zip" -Force
       - uses: actions/upload-artifact@v4
         with:
-          name: windows-${{ matrix.arch }}
-          path: dist/windows/passkey-gateway-windows-${{ matrix.arch }}.zip
+          name: windows-x64
+          path: dist/windows/passkey-gateway-windows-x64.zip
 
   macos:
     runs-on: macos-latest
@@ -134,7 +105,6 @@ jobs:
           cp artifacts/ios-ipa/passkey-gateway-ios.ipa release-assets/passkey-gateway-ios.ipa
           cp artifacts/macos-app/passkey-gateway-macos-universal.app.zip release-assets/passkey-gateway-macos-universal.app.zip
           cp artifacts/windows-x64/passkey-gateway-windows-x64.zip release-assets/passkey-gateway-windows-x64.zip
-          cp artifacts/windows-arm64/passkey-gateway-windows-arm64.zip release-assets/passkey-gateway-windows-arm64.zip
 
       - name: Create GitHub Release
         env:

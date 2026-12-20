@@ -100,7 +100,6 @@ make android
 | iOS | `macos-latest` | `passkey-gateway-ios.ipa`（`Payload/Runner.app`） |
 | macOS（x86_64 + arm64） | `macos-latest` | `passkey-gateway-macos-universal.app.zip` |
 | Windows（x64） | `windows-latest` | `passkey-gateway-windows-x64.zip` |
-| Windows（arm64） | `windows-11-arm` | `passkey-gateway-windows-arm64.zip` |
 
 发布新版本：
 
