@@ -1,0 +1,17 @@
+{
+  "@@locale": "en",
+  "appTitle": "Passkey Gateway",
+  "navBack": "Back",
+  "navReload": "Reload",
+  "navTestPage": "Built-in Test Page",
+  "urlHint": "Enter URL...",
+  "forcePolyfill": "Force JS Polyfill",
+  "language": "Language",
+  "languageSystem": "System Default",
+  "languageEn": "English",
+  "languageZh": "中文",
+  "statusDetecting": "Detecting...",
+  "statusNative": "Native WebAuthn",
+  "statusPolyfillActive": "Polyfill Active",
+  "statusPolyfillForced": "Polyfill (Forced)"
+}

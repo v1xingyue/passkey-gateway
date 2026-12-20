@@ -1,0 +1,17 @@
+{
+  "@@locale": "zh",
+  "appTitle": "Passkey 网关",
+  "navBack": "后退",
+  "navReload": "刷新",
+  "navTestPage": "内置测试页",
+  "urlHint": "输入网址...",
+  "forcePolyfill": "强制启用 JS Polyfill",
+  "language": "语言",
+  "languageSystem": "跟随系统",
+  "languageEn": "English",
+  "languageZh": "中文",
+  "statusDetecting": "检测中...",
+  "statusNative": "原生 WebAuthn",
+  "statusPolyfillActive": "Polyfill 已激活",
+  "statusPolyfillForced": "Polyfill（强制）"
+}

@@ -1,6 +1,9 @@
 # Passkey Gateway
 
-Cross-platform Flutter WebView application targeting **Android, iOS, macOS, and Windows**, with automatic `PublicKeyCredential` detection and JavaScript polyfill injection.
+Cross-platform Flutter WebView application targeting **Android, iOS, macOS, and Windows**, with automatic `PublicKeyCredential` detection, JavaScript polyfill injection, and English / Chinese localization.
+
+- [Developer Guide (EN)](docs/DEVELOPMENT.md)
+- [开发文档 (中文)](docs/DEVELOPMENT.zh-CN.md)
 
 ## How `PublicKeyCredential` Detection & Polyfill Works
 

@@ -48,9 +48,18 @@ jobs:
         shell: pwsh
         run: |
           flutter build windows --config-only --release
-          $cfg = "windows/flutter/ephemeral/generated_config.cmake"
-          (Get-Content $cfg) -replace 'windows-x64', 'windows-arm64' | Set-Content $cfg
-          cmake -S windows -B build/windows/arm64 -A ARM64
+          $flutterRoot = Split-Path -Parent (Split-Path -Parent (Get-Command flutter).Source)
+          $engineVer = (Get-Content "$flutterRoot\bin\internal\engine.version" -Raw).Trim()
+          $engineCache = "$flutterRoot\bin\cache\artifacts\engine"
+          $baseUrl = "https://storage.googleapis.com/flutter_infra_release/flutter/$engineVer"
+
+          New-Item -ItemType Directory -Force -Path "$engineCache\windows-arm64-release", "$engineCache\windows-arm64" | Out-Null
+          Invoke-WebRequest -Uri "$baseUrl/windows-arm64-release/windows-arm64-flutter.zip" -OutFile "$env:TEMP\windows-arm64-flutter.zip"
+          Expand-Archive -Path "$env:TEMP\windows-arm64-flutter.zip" -DestinationPath "$engineCache\windows-arm64-release" -Force
+          Invoke-WebRequest -Uri "$baseUrl/windows-arm64/flutter-cpp-client-wrapper.zip" -OutFile "$env:TEMP\flutter-cpp-client-wrapper.zip"
+          Expand-Archive -Path "$env:TEMP\flutter-cpp-client-wrapper.zip" -DestinationPath "$engineCache\windows-arm64" -Force
+
+          cmake -S windows -B build/windows/arm64 -A ARM64 -DFLUTTER_TARGET_PLATFORM=windows-arm64
           cmake --build build/windows/arm64 --config Release --target INSTALL
       - name: Package Windows release
         shell: pwsh

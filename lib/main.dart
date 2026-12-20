@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
+import 'l10n/app_localizations.dart';
 import 'passkey/passkey_bridge.dart';
 
 void main() {
@@ -11,24 +12,50 @@ void main() {
   runApp(const PasskeyGatewayApp());
 }
 
-class PasskeyGatewayApp extends StatelessWidget {
+class PasskeyGatewayApp extends StatefulWidget {
   const PasskeyGatewayApp({super.key});
+
+  @override
+  State<PasskeyGatewayApp> createState() => _PasskeyGatewayAppState();
+}
+
+class _PasskeyGatewayAppState extends State<PasskeyGatewayApp> {
+  Locale? _locale;
+
+  void _setLocale(Locale? locale) {
+    setState(() {
+      _locale = locale;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Passkey Gateway',
+      onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
+      locale: _locale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.lightBlue),
         useMaterial3: true,
       ),
-      home: const WebViewGatewayPage(),
+      home: WebViewGatewayPage(
+        currentLocale: _locale,
+        onLocaleChanged: _setLocale,
+      ),
     );
   }
 }
 
 class WebViewGatewayPage extends StatefulWidget {
-  const WebViewGatewayPage({super.key});
+  const WebViewGatewayPage({
+    super.key,
+    this.currentLocale,
+    this.onLocaleChanged,
+  });
+
+  final Locale? currentLocale;
+  final ValueChanged<Locale?>? onLocaleChanged;
 
   @override
   State<WebViewGatewayPage> createState() => _WebViewGatewayPageState();
@@ -117,8 +144,22 @@ class _WebViewGatewayPageState extends State<WebViewGatewayPage> {
     super.dispose();
   }
 
+  String _localizedStatusLabel(
+    PasskeySupportStatus status,
+    AppLocalizations l10n,
+  ) {
+    if (status.nativeSupported == null) return l10n.statusDetecting;
+    if (status.polyfillActive) {
+      return status.forced
+          ? l10n.statusPolyfillForced
+          : l10n.statusPolyfillActive;
+    }
+    return l10n.statusNative;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final script = _polyfillScript;
     final html = _testHtml;
 
@@ -128,28 +169,28 @@ class _WebViewGatewayPageState extends State<WebViewGatewayPage> {
         title: Row(
           children: [
             IconButton(
-              tooltip: 'Back',
+              tooltip: l10n.navBack,
               icon: const Icon(Icons.arrow_back),
               onPressed: () => _webViewController?.goBack(),
             ),
             IconButton(
-              tooltip: 'Reload',
+              tooltip: l10n.navReload,
               icon: const Icon(Icons.refresh),
               onPressed: () => _webViewController?.reload(),
             ),
             IconButton(
-              tooltip: 'Built-in Test Page',
+              tooltip: l10n.navTestPage,
               icon: const Icon(Icons.security),
               onPressed: _loadTestPage,
             ),
             Expanded(
               child: TextField(
                 controller: _urlController,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   isDense: true,
-                  hintText: 'Enter URL...',
-                  border: OutlineInputBorder(),
-                  contentPadding: EdgeInsets.symmetric(
+                  hintText: l10n.urlHint,
+                  border: const OutlineInputBorder(),
+                  contentPadding: const EdgeInsets.symmetric(
                     horizontal: 10,
                     vertical: 8,
                   ),
@@ -167,7 +208,7 @@ class _WebViewGatewayPageState extends State<WebViewGatewayPage> {
                 return Chip(
                   backgroundColor: color.withValues(alpha: 0.15),
                   label: Text(
-                    status.label,
+                    _localizedStatusLabel(status, l10n),
                     style: TextStyle(fontSize: 12, color: color),
                   ),
                 );
@@ -177,13 +218,42 @@ class _WebViewGatewayPageState extends State<WebViewGatewayPage> {
               onSelected: (value) {
                 if (value == 'toggle_polyfill') {
                   _toggleForcePolyfill(!_forcePolyfill);
+                } else if (value == 'lang_system') {
+                  widget.onLocaleChanged?.call(null);
+                } else if (value == 'lang_en') {
+                  widget.onLocaleChanged?.call(const Locale('en'));
+                } else if (value == 'lang_zh') {
+                  widget.onLocaleChanged?.call(const Locale('zh'));
                 }
               },
               itemBuilder: (context) => [
                 CheckedPopupMenuItem<String>(
                   value: 'toggle_polyfill',
                   checked: _forcePolyfill,
-                  child: const Text('Force JS Polyfill'),
+                  child: Text(l10n.forcePolyfill),
+                ),
+                const PopupMenuDivider(),
+                PopupMenuItem<String>(
+                  enabled: false,
+                  child: Text(
+                    l10n.language,
+                    style: Theme.of(context).textTheme.labelSmall,
+                  ),
+                ),
+                CheckedPopupMenuItem<String>(
+                  value: 'lang_system',
+                  checked: widget.currentLocale == null,
+                  child: Text(l10n.languageSystem),
+                ),
+                CheckedPopupMenuItem<String>(
+                  value: 'lang_en',
+                  checked: widget.currentLocale?.languageCode == 'en',
+                  child: Text(l10n.languageEn),
+                ),
+                CheckedPopupMenuItem<String>(
+                  value: 'lang_zh',
+                  checked: widget.currentLocale?.languageCode == 'zh',
+                  child: Text(l10n.languageZh),
                 ),
               ],
             ),
