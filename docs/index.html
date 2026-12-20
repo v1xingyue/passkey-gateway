@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Passkey Gateway — 下载最新版</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --card: #1e293b;
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --green: #22c55e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .container {
+      width: 100%;
+      max-width: 720px;
+    }
+    .hero {
+      background: rgba(30, 41, 59, 0.8);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.35);
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: 2rem;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      margin: 0 0 24px;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 0.98rem;
+    }
+    .primary-box {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .apk-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .apk-title {
+      font-weight: 700;
+      font-size: 1.08rem;
+    }
+    .apk-sub {
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--accent);
+      color: #082f49;
+      text-decoration: none;
+      font-weight: 700;
+      padding: 12px 22px;
+      border-radius: 10px;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+    .platform-card {
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      text-decoration: none;
+      color: var(--text);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .platform-card:hover {
+      border-color: rgba(56, 189, 248, 0.5);
+      background: rgba(15, 23, 42, 0.75);
+    }
+    .platform-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+    .platform-file {
+      font-size: 0.8rem;
+      color: var(--muted);
+      word-break: break-all;
+    }
+    .footer {
+      margin-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="hero">
+      <div class="pill">
+        <span>Passkey Gateway</span>
+        <span id="versionTag">Latest Release</span>
+      </div>
+      <h1>下载最新版 Passkey Gateway</h1>
+      <p class="subtitle">
+        跨平台 Flutter WebView 容器，自动检测 <code>PublicKeyCredential</code> 支持情况，并在不支持的 WebView 中自动注入 JavaScript Polyfill 与原生桥接。
+      </p>
+
+      <div class="primary-box">
+        <div class="apk-meta">
+          <div class="apk-title">Android APK (Release)</div>
+          <div class="apk-sub" id="apkMeta">passkey-gateway-android.apk · 始终指向最新版本</div>
+        </div>
+        <a
+          id="apkDownloadBtn"
+          class="btn-primary"
+          href="https://github.com/v1xingyue/passkey-gateway/releases/latest/download/passkey-gateway-android.apk"
+        >
+          下载最新 APK
+        </a>
+      </div>
+
+      <div class="grid">
+        <a
+          id="winLink"
+          class="platform-card"
+          href="https://github.com/v1xingyue/passkey-gateway/releases/latest/download/passkey-gateway-windows-x64.zip"
+        >
+          <div class="platform-name">Windows (x64)</div>
+          <div class="platform-file">passkey-gateway-windows-x64.zip</div>
+        </a>
+        <a
+          id="macLink"
+          class="platform-card"
+          href="https://github.com/v1xingyue/passkey-gateway/releases/latest/download/passkey-gateway-macos.zip"
+        >
+          <div class="platform-name">macOS</div>
+          <div class="platform-file">passkey-gateway-macos.zip</div>
+        </a>
+        <a
+          id="iosLink"
+          class="platform-card"
+          href="https://github.com/v1xingyue/passkey-gateway/releases/latest/download/passkey-gateway-ios-unsigned.zip"
+        >
+          <div class="platform-name">iOS (未签名)</div>
+          <div class="platform-file">passkey-gateway-ios-unsigned.zip</div>
+        </a>
+      </div>
+
+      <div class="footer">
+        <span id="releaseDate">自动同步 GitHub Releases 最新版本</span>
+        <span>
+          <a href="https://github.com/v1xingyue/passkey-gateway/releases" target="_blank" rel="noopener">查看所有版本</a>
+          ·
+          <a href="https://github.com/v1xingyue/passkey-gateway" target="_blank" rel="noopener">GitHub 源码</a>
+        </span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (async function () {
+      try {
+        const res = await fetch("https://api.github.com/repos/v1xingyue/passkey-gateway/releases/latest");
+        if (!res.ok) return;
+        const release = await res.json();
+        if (release.tag_name) {
+          document.getElementById("versionTag").textContent = release.tag_name;
+        }
+        if (release.published_at) {
+          const date = new Date(release.published_at).toLocaleString("zh-CN");
+          document.getElementById("releaseDate").textContent = "发布时间：" + date;
+        }
+        const assets = Array.isArray(release.assets) ? release.assets : [];
+        const apk = assets.find((a) => a.name && a.name.endsWith(".apk"));
+        if (apk) {
+          const mb = (apk.size / (1024 * 1024)).toFixed(1);
+          document.getElementById("apkMeta").textContent =
+            apk.name + " · " + mb + " MB · 下载次数 " + (apk.download_count ?? 0);
+          document.getElementById("apkDownloadBtn").href = apk.browser_download_url;
+        }
+      } catch (e) {
+        // Fallback links already point to /releases/latest/download/...
+      }
+    })();
+  </script>
+</body>
+</html>
